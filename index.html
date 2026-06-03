@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Artist Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── CONFIG: Edit these to customize ─────────────────────── */
+    :root {
+      --name:        "Aerographix";        /* shown in hero & nav */
+      --accent:      #c8a96e;            /* gold accent colour  */
+      --bg:          #0d0d0d;
+      --surface:     #161616;
+      --surface2:    #1e1e1e;
+      --text:        #e8e4dc;
+      --muted:       #e2cab6;
+      --font-display: 'Cormorant Garamond', serif;
+      --font-mono:   'Space Mono', monospace;
+    }
+
+    /* ── RESET ───────────────────────────────────────────────── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1.6;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ───────────────────────────────────────── */
+    #cursor {
+      position: fixed; top:0; left:0; width:10px; height:10px;
+      background: var(--accent); border-radius:50%;
+      transform: translate(-50%, -50%);
+      pointer-events:none; transition: transform 0.15s ease;
+      z-index:999;
+    }
+
+    /* ── NAVBAR ──────────────────────────────────────────────── */
+    nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: linear-gradient(to bottom, rgba(13,13,13,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .nav-links { display:flex; gap:2.5rem; list-style:none; }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 6rem 3rem 3rem;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 70% 40%, rgba(200,169,110,0.07), transparent),
+        radial-gradient(ellipse 40% 50% at 20% 70%, rgba(200,169,110,0.04), transparent);
+    }
+    .hero-grid-lines {
+      position: absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+    .hero-content {
+      position: relative;
+      text-align: center;
+      animation: fadeUp 1.2s ease both;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-size: clamp(4rem, 10vw, 9rem);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title em { font-style: italic; color: var(--accent); }
+    .hero-subtitle {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 3rem;
+      letter-spacing: 0.05em;
+    }
+    .hero-cta {
+      display: inline-block;
+      padding: 0.85rem 2.5rem;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .hero-cta:hover { background: var(--accent); color: var(--bg); }
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left:50%; transform:translateX(-50%);
+      font-family: var(--font-mono); font-size:0.6rem;
+      letter-spacing:0.2em; text-transform:uppercase; color:var(--muted);
+      animation: pulse 2.5s ease infinite;
+    }
+    .scroll-hint::after {
+      content:''; display:block; margin:0.6rem auto 0;
+      width:1px; height:40px; background: var(--muted);
+      animation: grow 2.5s ease infinite;
+    }
+
+    /* ── SECTION SHELL ───────────────────────────────────────── */
+    section { padding: 6rem 3rem; }
+    .section-header {
+      display: flex; align-items: baseline; gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem; letter-spacing:0.3em;
+      text-transform:uppercase; color:var(--accent);
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 300; line-height:1.1;
+    }
+    .section-line {
+      flex:1; height:1px; background:var(--surface2); margin-left:1rem;
+    }
+
+    /* ── PORTFOLIO GRID ──────────────────────────────────────── */
+    #portfolio { background: var(--bg); }
+    .portfolio-filters {
+      display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:2.5rem;
+    }
+    .filter-btn {
+      font-family: var(--font-mono); font-size:0.65rem;
+      letter-spacing:0.15em; text-transform:uppercase;
+      background: none; border: 1px solid var(--surface2);
+      color: var(--muted); padding:0.5rem 1.2rem;
+      cursor: none; transition: all 0.25s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent); color:var(--accent);
+    }
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    /* ─── HOW TO ADD IMAGES/VIDEOS ─────────────────────────────
+       Copy one of the .portfolio-item blocks below and paste it
+       into #portfolio-items-container. Then:
+         • Image: set data-type="image", change <img src="...">
+         • Video: set data-type="video", change <video src="...">
+         • Set data-category to one of: painting / photography /
+           digital / mixed / video   (used by the filter buttons)
+       ────────────────────────────────────────────────────────── */
+    #portfolio-items-container {
+      display: contents; /* makes it transparent to grid layout */
+    }
+    .portfolio-item {
+      position: relative; overflow:hidden;
+      background: var(--surface);
+      aspect-ratio: 4/3;
+      cursor: none;
+    }
+    .portfolio-item img,
+    .portfolio-item video {
+      width:100%; height:100%;
+      object-fit:cover;
+      transition: transform 0.6s ease;
+      display:block;
+    }
+    .portfolio-item:hover img,
+    .portfolio-item:hover video { transform: scale(1.06); }
+    .portfolio-overlay {
+      position:absolute; inset:0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+      opacity:0; transition: opacity 0.4s;
+      display:flex; flex-direction:column;
+      justify-content:flex-end; padding:1.5rem;
+    }
+    .portfolio-item:hover .portfolio-overlay { opacity:1; }
+    .portfolio-overlay h3 {
+      font-size:1.2rem; font-weight:400;
+      letter-spacing:0.05em; margin-bottom:0.25rem;
+    }
+    .portfolio-overlay p {
+      font-family:var(--font-mono); font-size:0.6rem;
+      letter-spacing:0.2em; text-transform:uppercase; color:var(--accent);
+    }
+    .portfolio-overlay .view-btn {
+      position:absolute; top:1rem; right:1rem;
+      width:36px; height:36px; border-radius:50%;
+      background:var(--accent); color:var(--bg);
+      display:grid; place-items:center; font-size:1rem;
+      text-decoration:none; transition:transform 0.3s;
+    }
+    .portfolio-overlay .view-btn:hover { transform:scale(1.15); }
+
+    /* ── PLACEHOLDER CARDS ───────────────────────────────────── */
+    .placeholder-card {
+      border: 2px dashed var(--surface2);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:0.75rem; color:var(--muted);
+      aspect-ratio:4/3; cursor:pointer;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .placeholder-card:hover { border-color:var(--accent); color:var(--accent); }
+    .placeholder-card svg { opacity:0.4; }
+    .placeholder-card span {
+      font-family:var(--font-mono); font-size:0.65rem;
+      letter-spacing:0.15em; text-transform:uppercase;
+    }
+
+    /* ── LIGHTBOX ────────────────────────────────────────────── */
+    #lightbox {
+      display:none; position:fixed; inset:0; z-index:500;
+      background:rgba(0,0,0,0.93);
+      align-items:center; justify-content:center;
+      padding:2rem;
+    }
+    #lightbox.open { display:flex; }
+    #lightbox img, #lightbox video {
+      max-width:90vw; max-height:88vh;
+      object-fit:contain; border:1px solid var(--surface2);
+    }
+    #lightbox-close {
+      position:absolute; top:1.5rem; right:2rem;
+      font-family:var(--font-mono); font-size:0.7rem;
+      letter-spacing:0.15em; text-transform:uppercase;
+      color:var(--muted); background:none; border:none;
+      cursor:none; transition:color 0.3s;
+    }
+    #lightbox-close:hover { color:var(--accent); }
+    #lightbox-caption {
+      position:absolute; bottom:1.5rem; left:50%;
+      transform:translateX(-50%);
+      font-family:var(--font-mono); font-size:0.65rem;
+      letter-spacing:0.2em; text-transform:uppercase;
+      color:var(--muted); text-align:center;
+    }
+
+    /* ── ABOUT ───────────────────────────────────────────────── */
+    #about {
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-image-wrap {
+      position:relative;
+    }
+    .about-image-wrap::before {
+      content:''; position:absolute;
+      top:1.5rem; left:1.5rem; right:-1.5rem; bottom:-1.5rem;
+      border:1px solid var(--accent); opacity:0.3; z-index:0;
+    }
+    .about-image-wrap img {
+      width:100%; display:block;
+      position:relative; z-index:1;
+      filter:grayscale(20%);
+      /* Replace src with your photo */
+    }
+    .about-placeholder {
+      width:100%; aspect-ratio:3/4;
+      background:var(--surface2);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--muted); font-family:var(--font-mono);
+      font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase;
+      position:relative; z-index:1;
+    }
+    .about-text .about-quote {
+      font-size:1.6rem; font-weight:300; font-style:italic;
+      line-height:1.35; margin-bottom:1.8rem; color:var(--text);
+    }
+    .about-text p {
+      font-size:1rem; color:var(--muted); margin-bottom:1rem; line-height:1.8;
+    }
+    .about-stats {
+      display:flex; gap:3rem; margin-top:2.5rem;
+    }
+    .stat-num {
+      display:block; font-size:2.5rem; font-weight:300; color:var(--accent);
+      line-height:1;
+    }
+    .stat-label {
+      font-family:var(--font-mono); font-size:0.6rem;
+      letter-spacing:0.2em; text-transform:uppercase; color:var(--muted);
+    }
+
+    /* ── SERVICES ────────────────────────────────────────────── */
+    #services { background:var(--bg); }
+    .services-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:1.5rem;
+    }
+    .service-card {
+      border:1px solid var(--surface2);
+      padding:2.5rem 2rem;
+      transition: border-color 0.35s, transform 0.35s;
+    }
+    .service-card:hover {
+      border-color:var(--accent);
+      transform:translateY(-4px);
+    }
+    .service-icon {
+      font-size:2rem; margin-bottom:1.2rem; display:block;
+    }
+    .service-card h3 {
+      font-size:1.2rem; font-weight:400; margin-bottom:0.75rem;
+    }
+    .service-card p {
+      font-size:0.9rem; color:var(--muted); line-height:1.8;
+    }
+
+    /* ── CONTACT ─────────────────────────────────────────────── */
+    #contact {
+      background: var(--surface);
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:5rem; align-items:start;
+    }
+    .contact-info h2 {
+      font-size:clamp(2rem,4vw,3.5rem); font-weight:300;
+      line-height:1.1; margin-bottom:1.5rem;
+    }
+    .contact-info h2 em { font-style:italic; color:var(--accent); }
+    .contact-info p { color:var(--muted); font-size:1rem; line-height:1.8; margin-bottom:2rem; }
+    .contact-links { display:flex; flex-direction:column; gap:1rem; }
+    .contact-link {
+      display:flex; align-items:center; gap:1rem;
+      font-family:var(--font-mono); font-size:0.75rem;
+      letter-spacing:0.1em; color:var(--muted); text-decoration:none;
+      transition:color 0.3s;
+    }
+    .contact-link:hover { color:var(--accent); }
+    .contact-link span { color:var(--accent); font-size:1rem; }
+
+    /* Contact Form */
+    .contact-form { display:flex; flex-direction:column; gap:1.5rem; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .form-group { display:flex; flex-direction:column; gap:0.5rem; }
+    .form-group label {
+      font-family:var(--font-mono); font-size:0.6rem;
+      letter-spacing:0.2em; text-transform:uppercase; color:var(--muted);
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background:var(--surface2); border:1px solid var(--surface2);
+      color:var(--text); padding:0.85rem 1rem;
+      font-family:var(--font-display); font-size:1rem;
+      outline:none; transition:border-color 0.3s;
+      resize:vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color:var(--accent); }
+    .form-group select option { background:var(--surface2); }
+    .submit-btn {
+      align-self:flex-start;
+      padding:0.9rem 2.5rem;
+      background:var(--accent); color:var(--bg);
+      font-family:var(--font-mono); font-size:0.7rem;
+      letter-spacing:0.2em; text-transform:uppercase;
+      border:none; cursor:none; transition:opacity 0.3s;
+    }
+    .submit-btn:hover { opacity:0.85; }
+    #form-success {
+      display:none; padding:1rem;
+      border:1px solid var(--accent); color:var(--accent);
+      font-family:var(--font-mono); font-size:0.75rem;
+      letter-spacing:0.1em; text-transform:uppercase;
+    }
+
+    /* ── FOOTER ──────────────────────────────────────────────── */
+    footer {
+      padding:2rem 3rem;
+      background:var(--bg);
+      border-top:1px solid var(--surface2);
+      display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:1rem;
+    }
+    footer p {
+      font-family:var(--font-mono); font-size:0.6rem;
+      letter-spacing:0.15em; text-transform:uppercase; color:var(--muted);
+    }
+    .footer-socials { display:flex; gap:1.5rem; }
+    .footer-socials a {
+      font-family:var(--font-mono); font-size:0.6rem;
+      letter-spacing:0.15em; text-transform:uppercase;
+      color:var(--muted); text-decoration:none; transition:color 0.3s;
+    }
+    .footer-socials a:hover { color:var(--accent); }
+
+    /* ── ANIMATIONS ──────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(30px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+    @keyframes grow  { 0%,100%{transform:scaleY(0.3)} 50%{transform:scaleY(1)} }
+
+    .reveal {
+      opacity:0; transform:translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────── */
+    @media(max-width:900px){
+      #about, #contact { grid-template-columns:1fr; gap:3rem; }
+      nav { padding:1.2rem 1.5rem; }
+      section { padding:4rem 1.5rem; }
+      .form-row { grid-template-columns:1fr; }
+    }
+    @media(max-width:600px){
+      .nav-links { display:none; }
+      .portfolio-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" role="dialog" aria-modal="true">
+    <button id="lightbox-close">✕ Close</button>
+    <div id="lightbox-media"></div>
+    <div id="lightbox-caption"></div>
+  </div>
+
+  <!-- ── NAV ─────────────────────────────────────────────────── -->
+  <nav>
+    <a href="#hero" class="nav-logo">aerographix</a>
+    <ul class="nav-links">
+      <li><a href="#portfolio">Works</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── HERO ────────────────────────────────────────────────── -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-lines"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Artist &amp; Visual Creator</p>
+      <h1 class="hero-title">Aero<br/><em>grahix</em></h1>
+      <p class="hero-subtitle">
+        Crafting visual narratives through digital art, photography, and mixed media.
+      </p>
+      <a href="#portfolio" class="hero-cta">View Portfolio</a>
+    </div>
+    <div class="scroll-hint">Scroll</div>
+  </section>
+
+  <!-- ── PORTFOLIO ────────────────────────────────────────────── -->
+  <section id="portfolio">
+    <div class="section-header reveal">
+      <span class="section-label">01</span>
+      <h2 class="section-title">Selected Works</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="portfolio-filters reveal">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="photography">Photography</button>
+      <button class="filter-btn" data-filter="digital">Digital</button>
+      <button class="filter-btn" data-filter="video">Video</button>
+      <button class="filter-btn" data-filter="mixed">Mixed Media</button>
+    </div>
+
+    <div class="portfolio-grid" id="portfolio-grid">
+
+      <!--
+      ╔══════════════════════════════════════════════════════════╗
+      ║  HOW TO ADD YOUR ARTWORK                                 ║
+      ║  ─────────────────────────────────────────────────────   ║
+      ║  IMAGE: copy the IMAGE block below, paste it here,       ║
+      ║         change src="..." to your image path or URL,      ║
+      ║         and update the title/category.                   ║
+      ║                                                          ║
+      ║  VIDEO: copy the VIDEO block below, change src="..."     ║
+      ║         and set data-category="video".                   ║
+      ╚══════════════════════════════════════════════════════════╝
+
+      ─── IMAGE BLOCK ────────────────────────────────────────────
+      <div class="portfolio-item" data-category="painting"
+           data-title="Painting Title" data-year="2024">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Artwork title" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Painting Title</h3>
+          <p>Painting · 2024</p>
+        </div>
+      </div>
+
+      ─── VIDEO BLOCK ────────────────────────────────────────────
+      <div class="portfolio-item" data-category="video"
+           data-title="Video Title" data-year="2024">
+        <video src="YOUR_VIDEO_URL_HERE" muted loop playsinline></video>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">▶</a>
+          <h3>Video Title</h3>
+          <p>Video · 2024</p>
+        </div>
+      </div>
+      ──────────────────────────────────────────────────────────── -->
+
+      <!-- SAMPLE ITEMS (replace with your own artwork) (digital)-->
+      <div class="portfolio-item reveal" data-category="digital"
+           data-title="Aria's gloom" data-year="https2024">
+        <img src="https://i.imgur.com/cpEvcOe.png" alt="Aria's gloom" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Aria's gloom</h3>
+          <p>Digital · 2024</p>
+        </div>
+      </div>
+
+      <div class="portfolio-item reveal" data-category="digital"
+           data-title="Aria's track" data-year="https2024">
+        <img src="https://i.imgur.com/Rq6MrPq.png" alt="Aria's track" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Aria's track</h3>
+          <p>Digital · 2024</p>
+        </div>
+      </div>
+      
+      <div class="portfolio-item reveal" data-category="digital"
+           data-title="Aria's taste" data-year="https2024">
+        <img src="https://i.imgur.com/1pzmu1o.png" alt="Aria's taste" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Aria's taste</h3>
+          <p>Digital · 2024</p>
+        </div>
+      </div>
+
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="Urban Silence" data-year="2023">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780478425/STAN_LEE_POSTER_kzhkyb.png" alt="Urban Silence" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Urban Silence</h3>
+          <p>Photography · 2023</p>
+        </div>
+      </div>
+
+      <div class="portfolio-item reveal" data-category="digital"
+           data-title="Frequency" data-year="2024">
+        <img src="https://i.imgur.com/r5n61G1.jpeg" alt="Frequency" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Frequency</h3>
+          <p>Digital · 2024</p>
+        </div>
+      </div>
+
+      <div class="portfolio-item reveal" data-category="mixed"
+           data-title="Layers of Memory" data-year="2023">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780478411/bush_xgbx8m.jpg" alt="Layers of Memory" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Layers of Memory</h3>
+          <p>Mixed Media · 2023</p>
+        </div>
+      </div>
+
+      <div class="portfolio-item reveal" data-category="digital"
+           data-title="Chromatic Drift" data-year="2024">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780478431/ninga_painting_hgjsux.jpg" alt="Chromatic Drift" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Chromatic Drift</h3>
+          <p>Digital · 2024</p>
+        </div>
+      </div>
+
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="Still Life No. 7" data-year="2022">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780480686/20260402_145123_dqanr1.jpg" alt="Still Life No. 7" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>Still Life No. 7</h3>
+          <p>Photography · 2022</p>
+        </div>
+      </div>
+
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="hall of fame 1" data-year="2022">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780480643/20260519_061347_air0hp.jpg" alt="hall of fame 1" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>hall of fame 1</h3>
+          <p>Photography · 2026</p>
+        </div>
+      </div>  
+
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="hall of fame 2" data-year="2022">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780480616/20260402_162836_yg6ydk.jpg" alt="hall of fame 2" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>hall of fame 2</h3>
+          <p>Photography · 2026</p>
+        </div>
+      </div>
+        
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="hall of fame 3" data-year="2022">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780480610/d5fcd49c-fb13-446f-9f52-e398052b0425_3_watermark_iaypud.jpg" alt="hall of fame 3" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>hall of fame 3</h3>
+          <p>Photography · 2026</p>
+        </div> 
+      </div>
+        
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="hall of fame 4" data-year="2022">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780480647/d5fcd49c-fb13-446f-9f52-e398052b0425_2_watermark_yppfel.jpg" alt="hall of fame 4" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>hall of fame 4</h3>
+          <p>Photography · 2026</p>
+        </div>  
+      </div>
+
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="hall of fame 5" data-year="2022">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780480674/20260222_160547_eyutsf.jpg" alt="hall of fame 5" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>hall of fame 5</h3>
+          <p>Photography · 2026</p>
+        </div>
+      </div>    
+
+      <!-- Add more items above this line -->
+
+      <!-- "Add artwork" placeholder -->
+      <div class="portfolio-item reveal" data-category="photography"
+           data-title="hall of fame" data-year="2022">
+        <img src="https://res.cloudinary.com/dbr8mixi7/image/upload/v1780481476/20251226_123904_sn9wts.jpg" alt="hall of fame" loading="lazy"/>
+        <div class="portfolio-overlay">
+          <a class="view-btn" href="#" aria-label="View full">↗</a>
+          <h3>hall of fame</h3>
+          <p>Photography · 2026</p>
+        </div>
+      </div>
+    </div>
+    <!-- /portfolio-grid -->
+  </section>
+
+  <!-- ── ABOUT ─────────────────────────────────────────────────── -->
+  <section id="about">
+    <div class="about-image-wrap reveal">
+      <!-- Replace the placeholder div with: <img src="YOUR_PHOTO.jpg" alt="Your Name"> -->
+     
+    </div>
+    <div class="about-text reveal">
+      <div class="section-header" style="margin-bottom:2rem">
+        <span class="section-label">02</span>
+        <h2 class="section-title">About</h2>
+      </div>
+      <p class="about-quote">
+        "Art is not what you see, but what you make others see."
+      </p>
+      <!-- Edit the paragraphs below with your own bio -->
+      <p>
+        Based in Ghana, I work across painting, photography, and digital
+        media to explore themes of memory, place, and identity. My practice
+        draws from everyday observation transformed into arresting imagery.
+      </p>
+      <p>
+        With over 4 years of experience, I am an expert in many techniques and mediums.
+        And a proud student of the prestigious Kwame Nkrumah University of Science and Technology.
+      </p>
+      <div class="about-stats">
+        <div>
+          <span class="stat-num">4+</span>
+          <span class="stat-label">Years<br>Active</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SERVICES ───────────────────────────────────────────────── -->
+  <section id="services">
+    <div class="section-header reveal">
+      <span class="section-label">03</span>
+      <h2 class="section-title">Services</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <span class="service-icon">🖼️</span>
+        <h3>Original Artworks</h3>
+        <p>One-of-a-kind paintings and mixed media pieces available for purchase or commission.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">📸</span>
+        <h3>Photography</h3>
+        <p>Editorial, portrait, and commercial photography for brands, publications, and personal projects.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">🎨</span>
+        <h3>Commissions</h3>
+        <p>Custom artwork tailored to your space, brief, or vision — from intimate pieces to large-scale installations.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">🤝</span>
+        <h3>Collaboration</h3>
+        <p>Creative direction, brand identity, and collaborative projects with other artists and companies.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ────────────────────────────────────────────────── -->
+  <section id="contact">
+    <div class="contact-info reveal">
+      <div class="section-header" style="margin-bottom:1.5rem">
+        <span class="section-label">04</span>
+      </div>
+      <h2>Let's create<br/><em>something</em><br/>together.</h2>
+      <p>
+        Open to commissions, exhibitions, collaborations, and general enquiries.
+        I typically respond within 48 hours.
+      </p>
+      <div class="contact-links">
+        <!-- Update href values with your real email / social links -->
+        <a class="contact-link" href="mailto:vifalcon6@gmail.com">
+          <span>✉</span> vifalcon6@gmail.com
+        </a>
+        <a class="contact-link" href="https://instagram.com/@falconvision0" target="_blank" rel="noopener">
+          <span>IG</span> @falconvision0
+        </a>
+         <a class="contact-link" href="https://tiktok.com/@black_phynx" target="_blank" rel="noopener">
+          <span>TIKTOK</span> @black_phynx
+        </a>
+        <a class="contact-link" href="tel:+233500709347">
+          <span>☎</span> +233 (050) 07-9347
+        </a>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <form class="contact-form" id="contact-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname">First Name *</label>
+            <input type="text" id="fname" name="fname" required placeholder="Jane"/>
+          </div>
+          <div class="form-group">
+            <label for="lname">Last Name</label>
+            <input type="text" id="lname" name="lname" placeholder="Doe"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email" required placeholder="jane@example.com"/>
+        </div>
+        <div class="form-group">
+          <label for="subject">I'm interested in…</label>
+          <select id="subject" name="subject">
+            <option value="">Select a service</option>
+            <option>Original Artwork Purchase</option>
+            <option>Commission Request</option>
+            <option>Photography Project</option>
+            <option>Collaboration</option>
+            <option>Exhibition / Press</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="budget">Budget Range</label>
+          <select id="budget" name="budget">
+            <option value="">Select a range</option>
+            <option>Under $500</option>
+            <option>$500 – $2,000</option>
+            <option>$2,000 – $5,000</option>
+            <option>$5,000 – $10,000</option>
+            <option>$10,000+</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Message *</label>
+          <textarea id="message" name="message" rows="5" required
+            placeholder="Tell me about your project…"></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send Message</button>
+        <div id="form-success">✓ Message sent — I'll be in touch soon.</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────────── -->
+  <footer>
+    <p>© <span id="year"></span> Boateng. All rights reserved.</p>
+    <div class="footer-socials">
+      <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://behance.net" target="_blank" rel="noopener">Behance</a>
+      <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </footer>
+
+  <!-- ── SCRIPTS ────────────────────────────────────────────────── -->
+  <script>
+    /* ── Cursor ───────────────────────────────────────────────── */
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('a,button,.portfolio-item,.filter-btn,.placeholder-card')
+      .forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+      });
+
+    /* ── Scroll reveal ─────────────────────────────────────────── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer  = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ── Portfolio filter ──────────────────────────────────────── */
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.portfolio-item').forEach(item => {
+          const cat = item.dataset.category;
+          item.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
+        });
+      });
+    });
+
+    /* ── Lightbox ──────────────────────────────────────────────── */
+    const lightbox    = document.getElementById('lightbox');
+    const lbMedia     = document.getElementById('lightbox-media');
+    const lbCaption   = document.getElementById('lightbox-caption');
+
+    document.querySelectorAll('.portfolio-item').forEach(item => {
+      item.querySelector('.view-btn')?.addEventListener('click', e => {
+        e.preventDefault();
+        lbMedia.innerHTML = '';
+        const img  = item.querySelector('img');
+        const vid  = item.querySelector('video');
+        const title = item.dataset.title || '';
+        const year  = item.dataset.year  || '';
+        if(vid) {
+          const v = document.createElement('video');
+          v.src = vid.src; v.controls = true; v.autoplay = true;
+          lbMedia.appendChild(v);
+        } else if(img) {
+          const i = document.createElement('img');
+          i.src = img.src; i.alt = img.alt;
+          lbMedia.appendChild(i);
+        }
+        lbCaption.textContent = title + (year ? ' · ' + year : '');
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLB);
+    lightbox.addEventListener('click', e => { if(e.target === lightbox) closeLB(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLB(); });
+
+    function closeLB() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+      lbMedia.innerHTML = '';
+    }
+
+    /* ── Contact form (demo – wire up to a service like Formspree) */
+    document.getElementById('contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('.submit-btn');
+      btn.textContent = 'Sending…';
+      btn.disabled = true;
+      fetch('https://formspree.io/f/mnjredod', {
+  method: 'POST',
+  body: new FormData(e.target),
+  headers: { 'Accept': 'application/json' }
+}).then(r => {
+  if (r.ok) {
+    document.getElementById('form-success').style.display = 'block';
+    e.target.reset();
+  } else {
+    alert('Oops! Something went wrong. Please try again.');
+  }
+  btn.textContent = 'Send Message';
+  btn.disabled = false;
+});
+    });
+
+    /* ── Footer year ──────────────────────────────────────────── */
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ── Hover-play videos in grid ─────────────────────────────── */
+    document.querySelectorAll('.portfolio-item video').forEach(v => {
+      const item = v.closest('.portfolio-item');
+      item.addEventListener('mouseenter', () => v.play());
+      item.addEventListener('mouseleave', () => { v.pause(); v.currentTime = 0; });
+    });
+  </script>
+</body>
+</html>
